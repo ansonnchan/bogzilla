@@ -7,9 +7,10 @@ yet, and shows the path of the next one on a copy of the board, one hint at a ti
 ## Decisions
 
 - **Chrome extension only** (Manifest V3). No terminal UI, no macOS app, no manual board entry.
-- **Wordshake only:** https://wordshake.com/boggle, untimed mode. Other sites aren't worth the
-  effort for now; the adapter split keeps the door open. Timed mode isn't a goal.
-- **Friendly failure states:** the side panel distinguishes "not on Wordshake Boggle", "on it
+- **Wordshake only:** Boggle mode (https://wordshake.com/boggle, untimed) and the daily
+  puzzles (https://wordshake.com/daily-wordshake/<n>). Other sites aren't worth the effort for
+  now; the adapter split keeps the door open. Timed mode isn't a goal.
+- **Friendly failure states:** the side panel distinguishes "not on a Wordshake board", "on it
   but the board can't be read" (layout changed) and "solver failed to load", each with a
   short message and, where useful, a button (open Wordshake / reload).
 - **Hints:** never "a 6-letter word starting with R" style clues. A hint is the word's path shaded
@@ -62,7 +63,13 @@ yet, and shows the path of the next one on a copy of the board, one hint at a ti
 
 ## Site adapters
 
-### Wordshake (verified 2026-11-27)
+### Wordshake (verified 2026-11-27; daily puzzles 2026-11-28)
+
+Boggle mode and the daily puzzles share the same board markup and connect rules, so one
+adapter covers both. The manifest runs it on `/boggle*` and `/daily-wordshake/*`, but excludes
+the daily archive (`/daily-wordshake` and `/daily-wordshake/`) explicitly: Chrome's `/*` pattern
+also matches the bare path, and the archive has no board. Daily answers can be very long (up
+to all 16 tiles, e.g. *internalizations*).
 
 | Data | Selector | Notes |
 |---|---|---|

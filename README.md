@@ -12,8 +12,8 @@ Not affiliated with Hasbro. Boggle is a trademark of Hasbro.
 
 ## How it works
 
-- Open [Wordshake Boggle](https://wordshake.com/boggle), the only supported site. It's built and
-  tested for untimed games; timed mode isn't a goal.
+- Open [Wordshake](https://wordshake.com), the only supported site: Boggle mode (built and
+  tested for untimed games; timed mode isn't a goal) or a daily puzzle.
 - The extension reads the board and the words you've already found, straight from the page.
 - Chrome's side panel shows a copy of the board with the path of **one** word you haven't found
   yet, shaded and traced in order.
@@ -78,7 +78,7 @@ Not affiliated with Hasbro. Boggle is a trademark of Hasbro.
 Download the latest `bogzilla-*.zip` from
 [Releases](https://github.com/ansonnchan/bogzilla/releases/latest) and unzip it. In Chrome, open
 `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the unzipped
-folder. Then open a game on wordshake.com/boggle and click the bogzilla icon. No build tools
+folder. Then open wordshake.com/boggle or a daily puzzle and click the bogzilla icon. No build tools
 needed.
 
 ## Running it locally
@@ -93,7 +93,7 @@ git clone https://github.com/ansonnchan/bogzilla.git && cd bogzilla && ./setup.s
 extension, then prints where to load it from. Add `--test` to also run every test.
 
 Then in Chrome: open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**
-and choose `extension/dist`. Open a game on wordshake.com/boggle and click the bogzilla icon.
+and choose `extension/dist`. Open wordshake.com/boggle or a daily puzzle and click the bogzilla icon.
 An unpacked extension stays installed across restarts; no Chrome Web Store needed.
 
 After pulling changes, rerun `./setup.sh` and click the reload icon on bogzilla.
