@@ -74,6 +74,8 @@ test("says so on a page that isn't Wordshake", async ({ context, openPanel }) =>
   await expect(panel.locator("#notice-title")).toHaveText("Nothing to munch here");
   await expect(panel.getByRole("button", { name: "Open Wordshake Boggle" })).toBeVisible();
   await expect(panel.locator("#board-wrap")).toBeHidden();
+  await expect(panel.locator("#controls")).toBeHidden();
+  await expect(panel.locator("#found-section")).toBeHidden();
 });
 
 test("says so when Wordshake's board can't be read", async ({ context, openPanel }) => {
@@ -83,6 +85,7 @@ test("says so when Wordshake's board can't be read", async ({ context, openPanel
 
   await expect(panel.locator("#notice-title")).toHaveText("This board tastes funny");
   await expect(panel.getByRole("button", { name: "Reload page" })).toBeVisible();
+  await expect(panel.locator("#controls")).toBeHidden();
 });
 
 test("works on a daily puzzle page", async ({ context, openPanel }) => {
