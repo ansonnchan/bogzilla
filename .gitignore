@@ -16,3 +16,7 @@ extension/dist/
 
 # Release zips
 bogzilla-*.zip
+
+# Playwright
+extension/test-results/
+extension/playwright-report/

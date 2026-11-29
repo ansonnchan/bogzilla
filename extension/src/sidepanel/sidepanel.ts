@@ -184,6 +184,7 @@ function drawBoard(tiles: string[], path: number[]): void {
       const step = path.indexOf(i);
       if (step >= 0) {
         tile.classList.add("on");
+        tile.dataset.step = String(step);
         tile.style.background = stepColor(step, path.length);
       }
       return tile;
