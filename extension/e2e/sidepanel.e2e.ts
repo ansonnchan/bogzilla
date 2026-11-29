@@ -3,11 +3,11 @@ import { expect, savedBoards, test, wordshakePage } from "./extension";
 
 const board = savedBoards()[0]!;
 
-async function serveWordshake(page: Page, html: string): Promise<void> {
+async function serveWordshake(page: Page, html: string, url = "https://wordshake.com/boggle") {
   await page.route("https://wordshake.com/**", (route) =>
     route.fulfill({ contentType: "text/html", body: html }),
   );
-  await page.goto("https://wordshake.com/boggle");
+  await page.goto(url);
 }
 
 // The hinted word, read back from the panel: highlighted tiles in step order. Waits for the
@@ -83,4 +83,22 @@ test("says so when Wordshake's board can't be read", async ({ context, openPanel
 
   await expect(panel.locator("#notice-title")).toHaveText("This board tastes funny");
   await expect(panel.getByRole("button", { name: "Reload page" })).toBeVisible();
+});
+
+test("works on a daily puzzle page", async ({ context, openPanel }) => {
+  const daily = savedBoards("wordshake_daily_boards.txt")[0]!;
+  const game = await context.newPage();
+  await serveWordshake(game, wordshakePage(daily), "https://wordshake.com/daily-wordshake/911");
+  const panel = await openPanel(game);
+
+  await expect(panel.locator("#progress")).toHaveText(`0 / ${daily.answers.length}`);
+  expect(daily.answers).toContain(await hintedWord(panel));
+});
+
+test("the daily archive page has no board to hint on", async ({ context, openPanel }) => {
+  const archive = await context.newPage();
+  await serveWordshake(archive, "<h1>Daily Wordshakes</h1>", "https://wordshake.com/daily-wordshake");
+  const panel = await openPanel(archive);
+
+  await expect(panel.locator("#notice-title")).toHaveText("Nothing to munch here");
 });

@@ -11,9 +11,10 @@ export interface Board {
   answers: string[];
 }
 
-// Real boards saved from Wordshake (tests/fixtures/wordshake_boards.txt).
-export function savedBoards(): Board[] {
-  const file = path.resolve(here, "../../tests/fixtures/wordshake_boards.txt");
+// Real boards saved from Wordshake: tests/fixtures/wordshake_boards.txt (Boggle mode) or
+// wordshake_daily_boards.txt (daily puzzles).
+export function savedBoards(name = "wordshake_boards.txt"): Board[] {
+  const file = path.resolve(here, "../../tests/fixtures", name);
   return readFileSync(file, "utf8")
     .split("\n")
     .filter((line) => line && !line.startsWith("#"))

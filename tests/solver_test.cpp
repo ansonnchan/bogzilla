@@ -139,3 +139,21 @@ TEST(Solver, FindsAllAnswersOnSavedWordshakeBoards) {
     for (const auto& f : found) expect_valid_path(*board, f);
   }
 }
+
+// Daily puzzles use the same connect rules; their long answers can use all 16 tiles.
+TEST(Solver, FindsAllAnswersOnSavedDailyPuzzles) {
+  const auto fixtures =
+      bogzilla::testing::load_board_fixtures(BOGZILLA_FIXTURES_DIR "/wordshake_daily_boards.txt");
+  ASSERT_FALSE(fixtures.empty());
+
+  for (const auto& fixture : fixtures) {
+    const auto board = Board::from_tiles(fixture.tiles);
+    ASSERT_TRUE(board);
+    Trie trie;
+    for (const auto& word : fixture.answers) trie.insert(word);
+
+    const auto found = solve(*board, trie);
+    EXPECT_EQ(found.size(), trie.word_count()) << board->to_string();
+    for (const auto& f : found) expect_valid_path(*board, f);
+  }
+}
