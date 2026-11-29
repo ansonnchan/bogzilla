@@ -1,5 +1,7 @@
 # bogzilla
 
+[![CI](https://github.com/ansonnchan/bogzilla/actions/workflows/ci.yml/badge.svg)](https://github.com/ansonnchan/bogzilla/actions/workflows/ci.yml)
+
 A monster at finding words.
 
 An unofficial hint assistant for Boggle-style word games, built as a Chrome extension with a
