@@ -22,12 +22,17 @@
   "content_scripts": [
     {
       "matches": [
-        "https://wordshake.com/boggle*"
+        "https://wordshake.com/boggle*",
+        "https://wordshake.com/daily-wordshake/*"
       ],
       "js": [
         "wordshake.js"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "exclude_matches": [
+        "https://wordshake.com/daily-wordshake",
+        "https://wordshake.com/daily-wordshake/"
+      ]
     }
   ],
   "content_security_policy": {

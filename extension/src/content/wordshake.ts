@@ -1,4 +1,5 @@
-// Reads https://wordshake.com/boggle. Selectors are documented in ARCHITECTURE.md.
+// Reads Wordshake Boggle (/boggle) and daily puzzles (/daily-wordshake/<n>), which share the
+// same board markup. Selectors are documented in ARCHITECTURE.md.
 import type { GameState, Message } from "../messages";
 
 function texts(selector: string): string[] {

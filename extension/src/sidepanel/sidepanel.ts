@@ -142,7 +142,7 @@ function render(): void {
 const NOTICES: Record<Exclude<Problem, null>, { title: string; body: string; action?: string }> = {
   elsewhere: {
     title: "Nothing to munch here",
-    body: "bogzilla only eats Wordshake Boggle boards. Already on one? Reload the page.",
+    body: "bogzilla only eats Wordshake boards: Boggle or a daily puzzle. Already on one? Reload the page.",
     action: "Open Wordshake Boggle",
   },
   unreadable: {
