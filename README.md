@@ -116,3 +116,8 @@ cd extension && npm install && npm test && npm run build
 
 Everything runs locally, without a backend server. See [ARCHITECTURE.md](ARCHITECTURE.md) for
 the design.
+
+## License
+
+Code: [MIT](LICENSE). Word lists in `extension/data/` keep their own licences (ENABLE is public
+domain; the frequency list is CC BY-SA 4.0), see [NOTICE](extension/data/NOTICE.md).
