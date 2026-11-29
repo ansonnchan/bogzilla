@@ -25,7 +25,8 @@ export function savedBoards(name = "wordshake_boards.txt"): Board[] {
 }
 
 // Just enough of Wordshake's markup for the content script (selectors in ARCHITECTURE.md).
-export function wordshakePage(board: Board | null, found: string[] = []): string {
+// withAnswers: false leaves out the hidden answer list, as if Wordshake dropped it.
+export function wordshakePage(board: Board | null, found: string[] = [], withAnswers = true): string {
   const tiles = (board?.tiles ?? [])
     .map((t, i) => `<div class="letter in-play"><span data-square="${i}">${t}</span></div>`)
     .join("");
@@ -36,7 +37,7 @@ export function wordshakePage(board: Board | null, found: string[] = []): string
     <div id="game-wrap">
       ${letterBoard}
       <div class="word-columns">${words(found, "found-word")}</div>
-      <div class="all-the-words" style="display:none">${words(board?.answers ?? [], "game-word")}</div>
+      ${withAnswers ? `<div class="all-the-words" style="display:none">${words(board?.answers ?? [], "game-word")}</div>` : ""}
     </div></body></html>`;
 }
 

@@ -12,12 +12,15 @@ function readState(): GameState | null {
   const tileEls = [...document.querySelectorAll<HTMLElement>("#letter-board .letter span[data-square]")];
   if (tileEls.length === 0) return null;
   tileEls.sort((a, b) => Number(a.dataset.square) - Number(b.dataset.square));
+  // No answer list on the page means "unknown", not "no words": send null so the panel
+  // falls back to its own dictionary.
+  const answers = texts(".all-the-words .game-word");
 
   return {
     site: "wordshake",
     tiles: tileEls.map((el) => (el.textContent ?? "").trim().toLowerCase()),
     found: texts(".word-columns .found-word .word-text"),
-    answers: texts(".all-the-words .game-word"),
+    answers: answers.length > 0 ? answers : null,
   };
 }
 

@@ -105,3 +105,13 @@ test("the daily archive page has no board to hint on", async ({ context, openPan
 
   await expect(panel.locator("#notice-title")).toHaveText("Nothing to munch here");
 });
+
+test("falls back to the dictionary when Wordshake has no answer list", async ({ context, openPanel }) => {
+  const game = await context.newPage();
+  await serveWordshake(game, wordshakePage(board, [], false));
+  const panel = await openPanel(game);
+
+  // Hints come from the ENABLE fallback instead, so there's a hint and a non-zero total.
+  await hintedWord(panel);
+  await expect(panel.locator("#progress")).toHaveText(/^0 \/ [1-9]\d*$/);
+});
