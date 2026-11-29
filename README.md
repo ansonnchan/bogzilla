@@ -4,6 +4,8 @@
 
 A monster at finding words.
 
+![bogzilla demo: the side panel hinting words on Wordshake](docs/demo.gif)
+
 An unofficial hint assistant for Boggle-style word games, built as a Chrome extension with a
 fast C++ solver compiled to WebAssembly. Mainly an excuse to explore algorithms, data
 structures, and performance optimization.
