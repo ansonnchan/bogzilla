@@ -35,6 +35,7 @@ for (const file of [
   "data/enable1.txt",
   "data/NOTICE.md",
   "src/assets/logo.svg",
+  "src/assets/dino-sleepy.svg",
   "src/assets/icon16.png",
   "src/assets/icon32.png",
   "src/assets/icon48.png",

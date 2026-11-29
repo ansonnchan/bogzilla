@@ -21,6 +21,10 @@ const el = {
   arrows: $<SVGSVGElement>("arrows"),
   progress: $<HTMLParagraphElement>("progress"),
   status: $<HTMLParagraphElement>("status"),
+  notice: $<HTMLElement>("notice"),
+  noticeTitle: $<HTMLHeadingElement>("notice-title"),
+  noticeBody: $<HTMLParagraphElement>("notice-body"),
+  noticeAction: $<HTMLButtonElement>("notice-action"),
   controls: $<HTMLDivElement>("controls"),
   lengths: $<HTMLDivElement>("lengths"),
   skip: $<HTMLButtonElement>("skip"),
@@ -30,6 +34,18 @@ const el = {
 };
 
 const LENGTH_FILTERS: LengthFilter[] = [null, 3, 4, 5, 6, LONGEST_FILTER];
+const WORDSHAKE_URL = "https://wordshake.com/boggle";
+
+// Why there's no board to show:
+//   elsewhere:  no bogzilla content script on this tab (another site, or a Wordshake page
+//               opened before the extension was installed)
+//   unreadable: on Wordshake Boggle, but the board isn't where we expect (layout changed?)
+//   broken:     the solver failed to load
+type Problem = "elsewhere" | "unreadable" | "broken" | null;
+
+// Test hook: e2e tests open sidepanel.html?tab=<id> in a normal tab (they can't open Chrome's
+// real side panel), so the panel follows that tab instead of the active one.
+const pinnedTab = Number(new URLSearchParams(location.search).get("tab")) || null;
 
 let wasm: BogzillaModule | null = null;
 let ranks: FrequencyRanks = new Map();
@@ -39,6 +55,8 @@ let solvedKey = "";
 let current: string | null = null;
 const skipped = new Set<string>();
 let lengthFilter: LengthFilter = null;
+let problem: Problem = null;
+let tabId: number | null = null;
 
 async function loadSolver(): Promise<BogzillaModule> {
   // Loaded at runtime rather than bundled so Emscripten can find bogzilla.wasm next to it.
@@ -66,8 +84,9 @@ function ensureDictionary(): void {
     .catch(console.error);
 }
 
-function update(state: GameState | null): void {
+function update(state: GameState | null, why: Problem = null): void {
   game = state;
+  problem = state ? null : why;
   if (!game || !wasm) return render();
 
   const words = game.answers ?? dictionary;
@@ -91,10 +110,11 @@ function render(): void {
   const ready = game !== null && solutions.length > 0;
   el.boardWrap.hidden = !game;
   el.controls.hidden = el.foundSection.hidden = !ready;
+  drawNotice();
 
   if (!game) {
     el.progress.textContent = "";
-    el.status.textContent = "Open a Wordshake Boggle game to get hints.";
+    el.status.textContent = problem ? "" : "Waking bogzilla up…";
     return;
   }
 
@@ -117,6 +137,33 @@ function render(): void {
   drawLengths(found);
   el.skip.disabled = !hint;
   drawFound(found);
+}
+
+const NOTICES: Record<Exclude<Problem, null>, { title: string; body: string; action?: string }> = {
+  elsewhere: {
+    title: "Nothing to munch here",
+    body: "bogzilla only eats Wordshake Boggle boards. Already on one? Reload the page.",
+    action: "Open Wordshake Boggle",
+  },
+  unreadable: {
+    title: "This board tastes funny",
+    body: "bogzilla can't read the board on this page. Wordshake may have changed its layout.",
+    action: "Reload page",
+  },
+  broken: {
+    title: "bogzilla tripped over its tail",
+    body: "The solver didn't load. Close this panel and open it again.",
+  },
+};
+
+function drawNotice(): void {
+  el.notice.hidden = problem === null;
+  if (problem === null) return;
+  const notice = NOTICES[problem];
+  el.noticeTitle.textContent = notice.title;
+  el.noticeBody.textContent = notice.body;
+  el.noticeAction.hidden = !notice.action;
+  el.noticeAction.textContent = notice.action ?? "";
 }
 
 // Shade for step `i` of a path: darkest at the first tile, lightest at the last, so the
@@ -258,15 +305,27 @@ function drawFound(found: ReadonlySet<string>): void {
 }
 
 async function requestState(): Promise<void> {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab?.id === undefined) return update(null);
+  if (pinnedTab !== null) {
+    tabId = pinnedTab;
+  } else {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    tabId = tab?.id ?? null;
+  }
+  if (tabId === null) return update(null, "elsewhere");
+
   try {
     const message: Message = { type: "getState" };
-    update((await chrome.tabs.sendMessage(tab.id, message)) as GameState | null);
+    const state = (await chrome.tabs.sendMessage(tabId, message)) as GameState | null;
+    update(state, "unreadable");
   } catch {
-    update(null); // no content script on this tab
+    update(null, "elsewhere"); // no content script on this tab
   }
 }
+
+el.noticeAction.addEventListener("click", () => {
+  if (problem === "elsewhere") void chrome.tabs.create({ url: WORDSHAKE_URL });
+  else if (problem === "unreadable" && tabId !== null) void chrome.tabs.reload(tabId);
+});
 
 el.skip.addEventListener("click", () => {
   if (current) skipped.add(current);
@@ -275,12 +334,16 @@ el.skip.addEventListener("click", () => {
 });
 
 chrome.runtime.onMessage.addListener((message: Message, sender) => {
-  if (message.type !== "state" || !sender.tab?.active) return;
+  if (message.type !== "state") return;
+  if (pinnedTab !== null ? sender.tab?.id !== pinnedTab : !sender.tab?.active) return;
   update(message.state);
 });
-chrome.tabs.onActivated.addListener(() => void requestState());
-chrome.tabs.onUpdated.addListener((_id, info, tab) => {
-  if (tab.active && info.status === "complete") void requestState();
+chrome.tabs.onActivated.addListener(() => {
+  if (pinnedTab === null) void requestState();
+});
+chrome.tabs.onUpdated.addListener((id, info, tab) => {
+  if (info.status !== "complete") return;
+  if (pinnedTab !== null ? id === pinnedTab : tab.active) void requestState();
 });
 window.addEventListener("resize", () => render());
 
@@ -299,5 +362,5 @@ loadSolver()
   })
   .catch((error: unknown) => {
     console.error(error);
-    el.status.textContent = "Couldn't load the solver.";
+    update(null, "broken");
   });
