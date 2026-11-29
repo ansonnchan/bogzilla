@@ -4,7 +4,7 @@
 
 A monster at finding words.
 
-![bogzilla demo: the side panel hinting words on Wordshake](docs/demo.gif)
+![bogzilla in Chrome: the side panel hinting words on Wordshake](docs/demo-browser.gif)
 
 An unofficial hint assistant for Boggle-style word games, built as a Chrome extension with a
 fast C++ solver compiled to WebAssembly. Mainly an excuse to explore algorithms, data
@@ -13,6 +13,8 @@ structures, and performance optimization.
 Not affiliated with Hasbro. Boggle is a trademark of Hasbro.
 
 ## How it works
+
+![Close-up: the game board beside bogzilla's hint panel](docs/demo.gif)
 
 - Open [Wordshake](https://wordshake.com), the only supported site: Boggle mode (built and
   tested for untimed games; timed mode isn't a goal) or a daily puzzle.
