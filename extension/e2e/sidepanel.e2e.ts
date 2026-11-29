@@ -115,3 +115,28 @@ test("falls back to the dictionary when Wordshake has no answer list", async ({ 
   await hintedWord(panel);
   await expect(panel.locator("#progress")).toHaveText(/^0 \/ [1-9]\d*$/);
 });
+
+test("ignores Wordshake tabs in other windows", async ({ context, worker }) => {
+  // Window 1: a Wordshake game.
+  const game = await context.newPage();
+  await serveWordshake(game, wordshakePage(board));
+
+  // Window 2: the panel, opened like a real side panel (no ?tab hook), so it follows the
+  // active tab of its own window, which has no game.
+  const panelOpened = context.waitForEvent("page");
+  await worker.evaluate(() => chrome.windows.create({ url: chrome.runtime.getURL("sidepanel.html") }));
+  const panel = await panelOpened;
+  await expect(panel.locator("#notice-title")).toHaveText("Nothing to munch here");
+
+  // Window 1's game changes; its update must not take over window 2's panel.
+  await game.evaluate(() => {
+    document.querySelector(".word-columns")!.insertAdjacentHTML(
+      "beforeend",
+      '<div class="found-word"><span class="word-text">x</span></div>',
+    );
+  });
+  await panel.waitForTimeout(1500);
+  await expect(panel.locator("#notice")).toBeVisible();
+  await expect(panel.locator("#notice-title")).toHaveText("Nothing to munch here");
+  await expect(panel.locator("#board-wrap")).toBeHidden();
+});

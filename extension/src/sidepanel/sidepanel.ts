@@ -8,6 +8,7 @@ import {
   type Solution,
 } from "../hint";
 import type { GameState, Message } from "../messages";
+import { follows } from "./follow";
 
 interface BogzillaModule {
   solve(tiles: string[], words: string[], minLength: number): Solution[] | null;
@@ -56,6 +57,7 @@ let current: string | null = null;
 const skipped = new Set<string>();
 let lengthFilter: LengthFilter = null;
 let problem: Problem = null;
+let ownWindow: number | null = null;
 let tabId: number | null = null;
 
 async function loadSolver(): Promise<BogzillaModule> {
@@ -335,16 +337,14 @@ el.skip.addEventListener("click", () => {
 });
 
 chrome.runtime.onMessage.addListener((message: Message, sender) => {
-  if (message.type !== "state") return;
-  if (pinnedTab !== null ? sender.tab?.id !== pinnedTab : !sender.tab?.active) return;
+  if (message.type !== "state" || !follows(sender.tab, pinnedTab, ownWindow)) return;
   update(message.state);
 });
-chrome.tabs.onActivated.addListener(() => {
-  if (pinnedTab === null) void requestState();
+chrome.tabs.onActivated.addListener((info) => {
+  if (pinnedTab === null && info.windowId === ownWindow) void requestState();
 });
-chrome.tabs.onUpdated.addListener((id, info, tab) => {
-  if (info.status !== "complete") return;
-  if (pinnedTab !== null ? id === pinnedTab : tab.active) void requestState();
+chrome.tabs.onUpdated.addListener((_id, info, tab) => {
+  if (info.status === "complete" && follows(tab, pinnedTab, ownWindow)) void requestState();
 });
 window.addEventListener("resize", () => render());
 
@@ -356,8 +356,16 @@ loadRanks()
   })
   .catch(console.error);
 
-loadSolver()
-  .then((module) => {
+// The window this panel belongs to, so it only follows tabs there (see follows()).
+const windowReady = chrome.windows
+  .getCurrent()
+  .then((win) => {
+    ownWindow = win.id ?? null;
+  })
+  .catch(console.error);
+
+Promise.all([loadSolver(), windowReady])
+  .then(([module]) => {
     wasm = module;
     return requestState();
   })
