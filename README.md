@@ -70,9 +70,17 @@ Not affiliated with Hasbro. Boggle is a trademark of Hasbro.
 - GoogleTest: unit tests
 - Google Benchmark: benchmarking
 
+## Install
+
+Download the latest `bogzilla-*.zip` from
+[Releases](https://github.com/ansonnchan/bogzilla/releases/latest) and unzip it. In Chrome, open
+`chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the unzipped
+folder. Then open a game on wordshake.com/boggle and click the bogzilla icon. No build tools
+needed.
+
 ## Running it locally
 
-On a Mac with [Homebrew](https://brew.sh):
+To build from source instead, on a Mac with [Homebrew](https://brew.sh):
 
 ```bash
 git clone https://github.com/ansonnchan/bogzilla.git && cd bogzilla && ./setup.sh
@@ -86,6 +94,9 @@ and choose `extension/dist`. Open a game on wordshake.com/boggle and click the b
 An unpacked extension stays installed across restarts; no Chrome Web Store needed.
 
 After pulling changes, rerun `./setup.sh` and click the reload icon on bogzilla.
+
+To publish a new release zip: bump `version` in `extension/manifest.json`, commit, then run
+`./release.sh`.
 
 ### Building pieces by hand
 
