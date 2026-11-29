@@ -13,6 +13,8 @@ yet, and shows the path of the next one on a copy of the board, one hint at a ti
 - **Friendly failure states:** the side panel distinguishes "not on a Wordshake board", "on it
   but the board can't be read" (layout changed) and "solver failed to load", each with a
   short message and, where useful, a button (open Wordshake / reload).
+- **One panel per window:** each window's side panel follows only the active tab of its own
+  window, so a Wordshake game in another window can't overwrite it.
 - **Hints:** never "a 6-letter word starting with R" style clues. A hint is the word's path shaded
   on the extension's own copy of the board (in Chrome's side panel), with a line through the
   tiles to show the order. One word at a time, never the whole list.
@@ -77,7 +79,7 @@ to all 16 tiles, e.g. *internalizations*).
 | Score | `#score span` | Updates immediately on a correct word. Not classic Boggle scoring (3 letters = 4 pts). |
 | Found words | `.word-columns .found-word .word-text` | Appended on each correct word. Observe this for refresh. |
 | Per-length counts | `.word-ticker .w-c` (found) / `.total` (all) | |
-| All valid answers | `.all-the-words .game-word` | Hidden in the DOM. Words only, no paths. British spellings. |
+| All valid answers | `.all-the-words .game-word` | Hidden in the DOM. Words only, no paths. British spellings. If it's missing or empty, the adapter sends `null` and the panel uses the ENABLE fallback. |
 
 New Game rebuilds all of the above in place. Words are entered by swiping; keyboard typing
 does not register.
