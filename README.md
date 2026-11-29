@@ -10,7 +10,8 @@ Not affiliated with Hasbro. Boggle is a trademark of Hasbro.
 
 ## How it works
 
-- Open a supported game (starting with [Wordshake Boggle](https://wordshake.com/boggle)).
+- Open [Wordshake Boggle](https://wordshake.com/boggle), the only supported site. It's built and
+  tested for untimed games; timed mode isn't a goal.
 - The extension reads the board and the words you've already found, straight from the page.
 - Chrome's side panel shows a copy of the board with the path of **one** word you haven't found
   yet, shaded and traced in order.
@@ -53,10 +54,10 @@ Not affiliated with Hasbro. Boggle is a trademark of Hasbro.
 - Side panel shows the board and the current hint's path.
 - Filter hints by word length (3, 4, 5, 6, 7+), or ask for another word.
 - See the words you've found so far.
+- On any other page, bogzilla says so (with a sleepy dinosaur) instead of breaking.
 
 ## Other ideas
 
-- Support more Boggle-style sites.
 - Find the highest-scoring possible board using hill climbing or simulated annealing.
 - Visualize DFS traversal and trie pruning in real time.
 - Track frequently missed words over time.

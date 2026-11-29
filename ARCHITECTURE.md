@@ -7,7 +7,11 @@ yet, and shows the path of the next one on a copy of the board, one hint at a ti
 ## Decisions
 
 - **Chrome extension only** (Manifest V3). No terminal UI, no macOS app, no manual board entry.
-- **First supported site:** https://wordshake.com/boggle. Other sites get their own adapters later.
+- **Wordshake only:** https://wordshake.com/boggle, untimed mode. Other sites aren't worth the
+  effort for now; the adapter split keeps the door open. Timed mode isn't a goal.
+- **Friendly failure states:** the side panel distinguishes "not on Wordshake Boggle", "on it
+  but the board can't be read" (layout changed) and "solver failed to load", each with a
+  short message and, where useful, a button (open Wordshake / reload).
 - **Hints:** never "a 6-letter word starting with R" style clues. A hint is the word's path shaded
   on the extension's own copy of the board (in Chrome's side panel), with a line through the
   tiles to show the order. One word at a time, never the whole list.
