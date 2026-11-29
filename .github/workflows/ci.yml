@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  core:
+    name: C++ core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  extension:
+    name: WASM + extension
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Build WASM
+        run: emcmake cmake -S . -B build-wasm && cmake --build build-wasm -j
+      - name: WASM smoke test
+        run: node wasm/smoke_test.mjs build-wasm/wasm/bogzilla.mjs
+
+      - name: Install
+        working-directory: extension
+        run: npm ci
+      - name: Typecheck
+        working-directory: extension
+        run: npm run typecheck
+      - name: Unit tests
+        working-directory: extension
+        run: npm test
+      - name: Build extension
+        working-directory: extension
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        working-directory: extension
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        working-directory: extension
+        run: npm run e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: extension/test-results
